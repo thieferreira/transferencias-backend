@@ -1,0 +1,9 @@
+POST http://localhost:8080/api/transferencias
+Content-Type: application/json
+
+{
+  "contaOrigem": "1234567890",
+  "contaDestino": "0987654321",
+  "valor": 1000.00,
+  "dataTransferencia": "2026-12-23"
+}

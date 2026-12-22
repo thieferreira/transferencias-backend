@@ -1,0 +1,142 @@
+# Sistema de Agendamento de Transferências
+
+Projeto desenvolvido para a prova de desenvolvimento full-stack. Sistema para agendamento de transferências financeiras com cálculo automático de taxa conforme a data da transferência.
+
+## Tecnologias Utilizadas
+
+### Backend
+- **Java 11**
+- **Spring Boot 2.7.18**
+- **Spring Web** - Criação dos endpoints REST
+- **Spring Data JPA** - Persistência de dados
+- **Hibernate** - ORM
+- **H2 Database** - Banco de dados em memória
+- **Bean Validation** - Validação dos dados de entrada
+- **Lombok** - Geração de getters, setters e construtores
+- **Maven** - Gerenciamento de dependências
+- **Springdoc OpenAPI / Swagger** - Documentação e teste dos endpoints
+
+### Frontend
+- **Angular** (versão instalada via Angular CLI)
+- **TypeScript**
+- **HTML / CSS**
+- **HttpClient** - Comunicação com o backend
+- **FormsModule** - Formulário com two-way data binding
+
+## Estrutura do Projeto - Backend
+src/main/java/com/examplo/transferencia/
+├── TransferenciaApplication.java   # Classe principal
+├── controller/
+│   └── TransferenciaController.java # Endpoints REST
+├── service/
+│   └── TransferenciaService.java    # Regra de negócio e cálculo da taxa
+├── repository/
+│   └── TransferenciaRepository.java # Acesso ao banco
+└── model/
+    └── Transferencia.java           # Entidade
+src/main/resources/
+└── application.properties           # Configuração do banco H2 e portajavascript
+
+## Regras de Negócio - Cálculo da Taxa
+
+| Dias para Transferência | Taxa |
+| :--- | :--- |
+| Mesmo dia (0 dias) | R$ 3,00 + 2,5% sobre o valor |
+| 1 a 10 dias | R$ 12,00 fixo |
+| 11 a 20 dias | 8,2% sobre o valor |
+| 21 a 30 dias | 6,9% sobre o valor |
+| 31 a 40 dias | 4,7% sobre o valor |
+| 41 a 50 dias | 1,7% sobre o valor |
+| Mais de 50 dias ou data no passado | Não permitido - retorna erro |
+
+## Validações
+
+- Conta de origem e conta de destino: obrigatórias, devem ter exatamente 10 dígitos numéricos.
+- Valor: obrigatório, deve ser maior que zero.
+- Data da transferência: obrigatória, não pode ser no passado e nem mais de 50 dias no futuro.
+
+## Como Executar o Projeto
+
+### Pré-requisitos
+- Java 11 instalado
+- Maven (ou usar o Maven Wrapper do IntelliJ)
+- Node.js + npm (para o frontend Angular)
+- Angular CLI
+
+### 1. Backend
+
+1. Abra o projeto no IntelliJ IDEA.
+2. Aguarde o Maven carregar as dependências (botão Reload no canto direito).
+3. Abra o arquivo `src/main/resources/application.properties` e confira:
+```properties
+spring.datasource.url=jdbc:h2:mem:transferenciasdb
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.h2.console.enabled=true
+server.port=8080
+Execute a classe TransferenciaApplication.java (botão Run).
+O backend estará rodando em: http://localhost:80802.
+
+Frontend (Angular)
+No terminal, entre na pasta do frontend:bashcd transferencia-frontInstale as dependências (se necessário):bashnpm installRode o projeto:bashng serveAcesse no navegador: http://localhost:4200
+Importante: O backend precisa estar rodando na porta 8080 para o frontend funcionar,
+ pois o frontend consome a API http://localhost:8080/api/transferencias.
+
+ Documentação da API - Swagger
+Após subir o backend, a documentação interativa da API fica disponível em:
+Swagger UI: http://localhost:8080/swagger-ui.html
+Alternativo: http://localhost:8080/swagger-ui/index.html
+No Swagger é possível testar os dois endpoints direto pelo navegador:
+Clique em POST /api/transferencias > Try it out > preencha o JSON > Execute
+Clique em GET /api/transferencias > Try it out > Execute para listar
+Exemplo de JSON para testar no Swagger:
+
+json{
+  "contaOrigem": "1234567890",
+  "contaDestino": "0987654321",
+  "valor": 1000.00,
+  "dataTransferencia": "2026-12-23"
+}
+
+Endpoints da API
+
+Agendar Transferência
+Método: POSTURL: http://localhost:8080/api/transferencias
+
+Body (JSON):
+
+json{
+  "contaOrigem": "1234567890",
+  "contaDestino": "0987654321",
+  "valor": 1000.00,
+  "dataTransferencia": "2026-12-23"
+}
+
+Resposta de sucesso (200):json{
+  "id": 1,
+  "contaOrigem": "1234567890",
+  "contaDestino": "0987654321",
+  "valor": 1000.00,
+  "taxa": 12.00,
+  "dataTransferencia": "2026-12-23",
+  "dataAgendamento": "2026-12-22"
+}
+
+Resposta de erro (400):json{
+  "erro": "Não há taxa aplicável para esta data. Transferência não permitida."
+}
+
+Listar Transferências
+Método: GETURL: http://localhost:8080/api/transferencias
+Resposta: Lista com todas as transferências agendadas.
+Banco de Dados - H2 Console
+Para visualizar os dados salvos:
+Acesse: http://localhost:8080/h2-console
+Preencha:JDBC
+URL: jdbc:h2:mem:transferenciasdb
+User Name: sa
+Password: (deixe em branco)
+Clique em Connect e execute: SELECT * FROM TRANSFERENCIA;
