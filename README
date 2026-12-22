@@ -140,3 +140,13 @@ URL: jdbc:h2:mem:transferenciasdb
 User Name: sa
 Password: (deixe em branco)
 Clique em Connect e execute: SELECT * FROM TRANSFERENCIA;
+
+## Testes e cobertura do backend
+
+Na raiz do projeto backend, execute:
+
+```powershell
+.\mvnw.cmd verify
+```
+
+O comando roda os testes JUnit e exige 100% de cobertura de linhas e ramificações nas classes de modelo, serviço e controller. A classe de inicialização do Spring é excluída por não conter regra de negócio. O relatório HTML fica em `target/site/jacoco/index.html`.
