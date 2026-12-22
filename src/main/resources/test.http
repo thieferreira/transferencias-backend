@@ -7,3 +7,6 @@ Content-Type: application/json
   "valor": 1000.00,
   "dataTransferencia": "2026-12-23"
 }
+
+###
+DELETE http://localhost:8080/api/transferencias/1

@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TransferenciaService {
@@ -54,5 +55,14 @@ public class TransferenciaService {
 
     public List<Transferencia> listarTodos() {
         return repository.findAll();
+    }
+
+    public boolean cancelar(Long id) {
+        Optional<Transferencia> transferencia = repository.findById(id);
+        if (!transferencia.isPresent()) {
+            return false;
+        }
+        repository.delete(transferencia.get());
+        return true;
     }
 }

@@ -32,4 +32,12 @@ public class TransferenciaController {
     public List<Transferencia> listar() {
         return service.listarTodos();
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> cancelar(@PathVariable Long id) {
+        if (!service.cancelar(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.noContent().build();
+    }
 }
